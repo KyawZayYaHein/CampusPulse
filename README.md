@@ -1,5 +1,7 @@
 # Campus Pulse
 
+**English** · [မြန်မာဘာသာ](#မြန်မာဘာသာ)
+
 **Never miss an academic update again.**
 
 Campus Pulse is an open-source, local-first academic monitoring and synchronization tool built for students (starting with **Myanmar Institute of Information Technology — MIIT**).
@@ -17,6 +19,7 @@ It connects to **Moodle Web Services**, automatically downloads new or re-upload
   - **Run on Startup** enabled by default (starts silently minimized to tray; toggle off anytime).
   - **Clean 2-line Recent Updates feed** — click any row for full timestamp and details.
   - **Check intervals**: `5 min`, `15 min`, or `30 min` with jitter & exponential backoff.
+  - **Auto-Update**: Checks GitHub Releases automatically and updates itself smoothly.
 - **Automatic Semester Detection** (works for juniors & future semesters without editing config):
   - **Nov / Dec – Apr**: `I Semester` (e.g., Dec 2026 → `2026-27 I Semester`)
   - **Jun – Oct**: `II Semester` (e.g., Jul 2027 → `2026-27 II Semester`)
@@ -32,10 +35,41 @@ It connects to **Moodle Web Services**, automatically downloads new or re-upload
 
 ## For Students (Easy Setup)
 
-1. Download the latest `CampusPulse-win-x64.zip` from **GitHub Releases**.
-2. Extract the folder anywhere (keep `CampusPulse.Tray.exe` and `e_sqlite3.dll` together).
-3. Double-click **`CampusPulse.Tray.exe`**.
+1. Download the latest `CampusPulse-*-win-x64.zip` from **[Latest Release](https://github.com/KyawZayYaHein/CampusPulse/releases/latest)**.
+2. Extract the folder anywhere.
+3. Double-click **`CampusPulse.Tray.exe`** (no .NET installation or CMD required).
 4. Click **Login**, enter your MIIT Moodle email & password (encrypted locally via Windows DPAPI), and you're done!
+
+---
+
+## မြန်မာဘာသာ
+
+**ကျောင်းစာ Update တစ်ခုမှ မလွတ်တမ်း သိနိုင်ဖို့ — MIIT LMS (Moodle) Auto-Sync Tool (Windows)**
+
+Campus Pulse ဟာ MIIT ကျောင်းသားတွေအတွက် ရည်ရွယ်တည်ဆောက်ထားတဲ့ open-source **Windows System Tray** app ဖြစ်ပါတယ်။ ဆရာတွေ Moodle LMS မှာ Lecture / Slide အသစ်တင်တာကို ခဏခဏ ဝင်စစ်နေစရာမလိုဘဲ အလိုအလျောက် ဒေါင်းလုဒ်ဆွဲ၊ folder အစီအစဉ်တကျ (`D:\CampusPulse\Storage\MIIT\<Semester>\<Course>\<Section>\`) သိမ်းပေးပြီး notification ပြပေးပါတယ်။
+
+> **မှတ်ချက်:** Academia portal (`academia.miit.edu.mm`) ချိတ်ဆက်မှုကို server ဘက် SSL/routing ပြဿနာကြောင့် လက်ရှိ ခဏဆိုင်းငံ့ထားပါတယ်။
+
+### အဓိက လုပ်ဆောင်ချက်များ
+- **Windows System Tray App (`CampusPulse.Tray.exe`)** — CMD window မပေါ်ဘဲ ညာဘက်အောက် System Tray မှာ ငြိမ်ငြိမ်လေး Run ပေးပါတယ်။
+  - ခလုတ်တစ်ချက်နှိပ်ရုံဖြင့် `Sync Now`, `Pause / Resume`, `Open Folder`, `Change Folder`, `Login / Logout`, `Quit` သုံးနိုင်ပါတယ်။
+  - **`Run on Startup`** ကို default ဖွင့်ထားပေးလို့ စက်ဖွင့်တိုင်း အလိုအလျောက် run ပါမယ် (မလိုရင် ပိတ်ထားလို့ရပါတယ်)။
+  - **Auto-Update** ပါဝင်လို့ version အသစ်ထွက်တိုင်း အလိုအလျောက် Update လုပ်ပေးပါတယ်။
+- **Semester အလိုအလျောက် ခွဲခြားပေးခြင်း** (နောက်နှစ်နဲ့ ဂျူနီယာတွေပါ config ပြင်စရာမလိုဘဲ ဆက်သုံးနိုင်)
+  - **Nov / Dec – Apr**: `I Semester`
+  - **Jun – Oct**: `II Semester`
+- **ဖိုင်ဟောင်းဖျက်ပြီး နာမည်တူ ပြန်တင်ခြင်းကို ကာကွယ်ပေးခြင်း**
+  - Content တူနေရင် duplicate မဒေါင်းပါဘူး။
+  - Content မတူဘဲ နာမည်တူ ပြန်တင်ရင် အဟောင်းကို `_v<timestamp>` အဖြစ် backup သိမ်းပြီး အသစ်ကို ဒေါင်းပေးပါတယ်။
+- **Attendance Only Mode** — ဗလာဖြစ်နေတဲ့ `Course Total` တွေကို ကျော်ပြီး **Attendance** update တွေကိုပဲ စောင့်ကြည့်ပေးပါတယ်။
+- **လုံခြုံရေး (Local-First Security)** — Password နဲ့ Moodle token တွေကို ကိုယ့် laptop ပေါ်မှာပဲ **Windows DPAPI** နဲ့ Encrypt လုပ်သိမ်းပါတယ်။ တခြား server ဘယ်ကိုမှ မပို့ပါဘူး။
+
+### သုံးနည်း (၃ ဆင့်တည်း)
+1. **[Latest Release](https://github.com/KyawZayYaHein/CampusPulse/releases/latest)** ကနေ `CampusPulse-*-win-x64.zip` ကို Download ဆွဲပြီး Extract လုပ်ပါ။
+2. **`CampusPulse.Tray.exe`** ကို Double-click နှိပ်ဖွင့်ပါ (`.NET` သွင်းစရာ မလိုပါဘူး)။
+3. **Login** နှိပ်ပြီး MIIT Moodle email / password နဲ့ ဝင်လိုက်ရင် ပြီးပါပြီ။
+
+သုံးရအဆင်ပြေရင် GitHub မှာ ⭐ **Star** လေး ပေးသွားကြပါဦးနော်!
 
 ---
 
