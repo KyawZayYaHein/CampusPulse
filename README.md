@@ -86,3 +86,9 @@ dotnet run --project src/CampusPulse.Daemon -- daemon
 ## Author
 
 Created and maintained by **Kyaw Zay Ya Hein** (MIIT CSE) — [GitHub](https://github.com/KyawZayYaHein) · [Portfolio](https://swordsouloflabrynth.github.io/portfolio/)
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
