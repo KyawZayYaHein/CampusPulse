@@ -4,7 +4,7 @@
 
 Campus Pulse is an open-source, local-first academic monitoring and synchronization tool built for students (starting with **Myanmar Institute of Information Technology — MIIT**).
 
-It connects to **Moodle Web Services**, automatically downloads new or re-uploaded course materials into organized folders (`D:\CampusPulse\Storage\MIIT\<Semester>\<Course>\<Section>\`), tracks **Attendance updates**, and runs quietly in your **Windows System Tray** (inspired by G-Helper).
+It connects to **Moodle Web Services**, automatically downloads new or re-uploaded course materials into organized folders (`D:\CampusPulse\Storage\MIIT\<Semester>\<Course>\<Section>\`), tracks **Attendance updates**, and runs quietly in your **Windows System Tray**.
 
 > **Note:** Academia portal (`academia.miit.edu.mm`) integration is currently deferred due to server-side TLS/routing issues.
 

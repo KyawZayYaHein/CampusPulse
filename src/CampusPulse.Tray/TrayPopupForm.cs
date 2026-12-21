@@ -6,7 +6,7 @@ using Microsoft.Win32;
 namespace CampusPulse.Tray;
 
 /// <summary>
-/// Compact dark-mode Windows System Tray popup inspired by G-Helper:
+/// Compact dark-mode Windows System Tray popup:
 /// quick Sync/Pause/Folder controls, auto-semester picker, interval selector,
 /// download folder picker, recent updates feed, startup toggle, and Login/Logout.
 /// </summary>
@@ -74,7 +74,7 @@ public sealed class TrayPopupForm : Form
             if (Visible && !_allowExit) HideToTray();
         };
 
-        // Subtle outer border matching G-Helper frame
+        // Subtle outer border
         Paint += (_, e) =>
         {
             using var pen = new Pen(Color.FromArgb(72, 78, 96), 1);
