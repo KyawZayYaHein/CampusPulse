@@ -301,20 +301,25 @@ public sealed class TrayPopupForm : Form
         {
             Text = "Run on Startup",
             ForeColor = TextMuted,
-            Font = new Font("Segoe UI", 8.5f),
-            Location = new Point(16, 561),
+            Font = new Font("Segoe UI", 8.25f),
+            Location = new Point(14, 561),
             AutoSize = true,
             Checked = IsAutoStartEnabled()
         };
         _startupCheck.CheckedChanged += (_, _) => SetAutoStart(_startupCheck.Checked);
 
-        _authButton = CreateSegmentButton("Login", 210, 554, 96, 32);
+        Button githubBtn = CreateSegmentButton("★ GitHub", 132, 554, 78, 32);
+        githubBtn.ForeColor = Color.FromArgb(250, 204, 21);
+        githubBtn.Click += (_, _) =>
+            Process.Start(new ProcessStartInfo { FileName = "https://github.com/KyawZayYaHein/CampusPulse", UseShellExecute = true });
+
+        _authButton = CreateSegmentButton("Login", 216, 554, 92, 32);
         _authButton.Click += async (_, _) => await HandleAuthButtonClickAsync();
 
         Button quitBtn = CreateSegmentButton("Quit", 314, 554, 84, 32);
         quitBtn.Click += (_, _) => ExitApplication();
 
-        Controls.AddRange([titleLabel, _statusPill, closeBtn, statusCard, settingsCard, folderCard, updatesCard, _startupCheck, _authButton, quitBtn]);
+        Controls.AddRange([titleLabel, _statusPill, closeBtn, statusCard, settingsCard, folderCard, updatesCard, _startupCheck, githubBtn, _authButton, quitBtn]);
 
         // === System Tray NotifyIcon ===
         var trayMenu = new ContextMenuStrip();
