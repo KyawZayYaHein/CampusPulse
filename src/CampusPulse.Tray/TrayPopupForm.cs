@@ -28,6 +28,8 @@ public sealed class TrayPopupForm : Form
     private static readonly Font UpdateMetaFont = new("Segoe UI", 7.6f, FontStyle.Regular);
 
     private readonly TraySyncService _syncService;
+    private readonly GitHubAutoUpdater _updater = new();
+    private readonly CancellationTokenSource _updaterCts = new();
     private readonly NotifyIcon _notifyIcon;
     private readonly Label _statusPill;
     private readonly Label _studentLabel;
@@ -362,6 +364,46 @@ public sealed class TrayPopupForm : Form
         };
 
         UpdateIntervalButtonStyles();
+        _ = Task.Run(() => AutoUpdateLoopAsync(_updaterCts.Token));
+    }
+
+    private async Task AutoUpdateLoopAsync(CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(10), ct);
+
+            while (!ct.IsCancellationRequested)
+            {
+                if (_syncService.Settings.AutoUpdateEnabled &&
+                    !Path.GetFileName(Application.ExecutablePath).Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    AvailableUpdate? update = await _updater.CheckForUpdateAsync(ct);
+                    if (update is not null)
+                    {
+                        BeginInvoke(() =>
+                        {
+                            _statusPill.Text = $"● Updating to {update.TagName}...";
+                            _statusPill.ForeColor = AccentBlue;
+                            _notifyIcon.ShowBalloonTip(3000, "Campus Pulse Update", $"Downloading {update.TagName} and restarting...", ToolTipIcon.Info);
+                        });
+
+                        bool launched = await _updater.DownloadAndApplyUpdateAsync(update, Application.ExecutablePath, ct);
+                        if (launched)
+                        {
+                            BeginInvoke(ExitApplication);
+                            return;
+                        }
+                    }
+                }
+
+                await Task.Delay(TimeSpan.FromHours(6), ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Clean shutdown
+        }
     }
 
     public void ShowNearTray()
@@ -377,6 +419,7 @@ public sealed class TrayPopupForm : Form
     private void ExitApplication()
     {
         _allowExit = true;
+        _updaterCts.Cancel();
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
         _syncService.Dispose();

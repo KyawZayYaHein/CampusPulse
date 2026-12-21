@@ -24,6 +24,7 @@ public sealed class UserAppSettings
     public bool EnableCalendarSync { get; set; } = false;
     public bool IsPaused { get; set; } = false;
     public bool AutoStartInitialized { get; set; } = false;
+    public bool AutoUpdateEnabled { get; set; } = true;
     public bool StoreEncryptedCredentialsForAutoReauth { get; set; } = true;
     public string UserAgent { get; set; } = "CampusPulse/1.0.0 (Open-Source Student Monitor)";
 
