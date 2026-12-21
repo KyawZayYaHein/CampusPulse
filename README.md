@@ -80,3 +80,9 @@ dotnet run --project src/CampusPulse.Daemon -- daemon
 - [`MVP_SCOPE.md`](MVP_SCOPE.md) — Functional/non-functional requirements
 - [`IMPLEMENTATION_ROADMAP.md`](IMPLEMENTATION_ROADMAP.md) — Tasks (`T-01`–`T-30`) & risks
 - [`OPEN_SOURCE_CONTRIBUTION_GUIDE.md`](OPEN_SOURCE_CONTRIBUTION_GUIDE.md) — How to add a connector
+
+---
+
+## Author
+
+Created and maintained by **Kyaw Zay Ya Hein** (MIIT CSE) — [GitHub](https://github.com/KyawZayYaHein) · [Portfolio](https://swordsouloflabrynth.github.io/portfolio/)

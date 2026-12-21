@@ -2,7 +2,9 @@
 bin/
 obj/
 dist/
+dist-standalone/
 publish/
+*.zip
 *.user
 *.suo
 *.cache
