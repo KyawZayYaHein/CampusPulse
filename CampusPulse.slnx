@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CampusPulse.Connectors.Moodle/CampusPulse.Connectors.Moodle.csproj" />
+    <Project Path="src/CampusPulse.Core/CampusPulse.Core.csproj" />
+    <Project Path="src/CampusPulse.Daemon/CampusPulse.Daemon.csproj" />
+    <Project Path="src/CampusPulse.Infrastructure/CampusPulse.Infrastructure.csproj" />
+    <Project Path="src/CampusPulse.Tray/CampusPulse.Tray.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CampusPulse.Connectors.Tests/CampusPulse.Connectors.Tests.csproj" />
+    <Project Path="tests/CampusPulse.Core.Tests/CampusPulse.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CampusPulse.Core\CampusPulse.Core.csproj" />
+    <ProjectReference Include="..\CampusPulse.Infrastructure\CampusPulse.Infrastructure.csproj" />
+    <ProjectReference Include="..\CampusPulse.Connectors.Moodle\CampusPulse.Connectors.Moodle.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
