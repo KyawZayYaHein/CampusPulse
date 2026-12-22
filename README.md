@@ -117,6 +117,17 @@ dotnet run --project src/CampusPulse.Daemon -- daemon
 
 ---
 
+## Code Signing Policy
+
+This project intends to use free code signing provided by [SignPath.io](https://signpath.io/), with certificates issued by the [SignPath Foundation](https://signpath.org/).
+
+- **Committers & Reviewers:** [Kyaw Zay Ya Hein](https://github.com/KyawZayYaHein)
+- **Approvers:** [Kyaw Zay Ya Hein](https://github.com/KyawZayYaHein)
+- **Build & Provenance:** Official Windows binaries are built reproducibly via GitHub Actions (`.github/workflows/build.yml`).
+- **Privacy & Security:** Campus Pulse is strictly local-first with zero telemetry; student credentials are encrypted locally via Windows DPAPI. See [`SECURITY.md`](SECURITY.md).
+
+---
+
 ## Author
 
 Created and maintained by **Kyaw Zay Ya Hein** (MIIT CSE) — [GitHub](https://github.com/KyawZayYaHein) · [Portfolio](https://swordsouloflabrynth.github.io/portfolio/)
