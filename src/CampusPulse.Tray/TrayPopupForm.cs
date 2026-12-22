@@ -93,12 +93,13 @@ public sealed class TrayPopupForm : Form
             AutoSize = true
         };
 
+        int versionX = titleLabel.Left + TextRenderer.MeasureText(titleLabel.Text, titleLabel.Font).Width + 2;
         var versionLabel = new Label
         {
             Text = $"v{GitHubAutoUpdater.GetCurrentVersion()}",
-            Font = new Font("Segoe UI", 8.0f),
+            Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
             ForeColor = TextMuted,
-            Location = new Point(128, 19),
+            Location = new Point(versionX, 18),
             AutoSize = true
         };
 
@@ -107,8 +108,8 @@ public sealed class TrayPopupForm : Form
             Text = "● Initializing",
             Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
             ForeColor = ActiveGreen,
-            Location = new Point(178, 17),
-            Size = new Size(188, 20),
+            Location = new Point(196, 17),
+            Size = new Size(170, 20),
             TextAlign = ContentAlignment.MiddleRight
         };
 
