@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
@@ -153,7 +154,7 @@ public sealed class GitHubAutoUpdater
         }
     }
 
-    private static bool TryParseTagVersion(string tagName, out Version? version)
+    private static bool TryParseTagVersion(string tagName, [NotNullWhen(true)] out Version? version)
     {
         string cleaned = tagName.Trim().TrimStart('v', 'V');
         if (Version.TryParse(cleaned, out Version? parsed))

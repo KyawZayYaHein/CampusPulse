@@ -482,6 +482,7 @@ public sealed class TrayPopupForm : Form
         {
             _syncService.UpdateSettings(s => s.StorageRootDirectory = dialog.SelectedPath);
             _folderPathLabel.Text = dialog.SelectedPath;
+            _ = Task.Run(() => _syncService.SyncNowAsync());
         }
     }
 

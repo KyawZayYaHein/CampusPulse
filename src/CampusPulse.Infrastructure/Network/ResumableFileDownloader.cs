@@ -21,15 +21,43 @@ public sealed class ResumableFileDownloader(ISyncStateRepository repository) : I
         try
         {
             SyncFileRecord? existingRecord = await repository.GetFileByResourceIdAsync(request.Resource.Id, cancellationToken);
-            if (existingRecord is not null &&
-                File.Exists(existingRecord.LocalAbsolutePath) &&
+            bool remoteUnchanged = existingRecord is not null &&
                 string.Equals(existingRecord.RemoteUrl, request.Resource.RemoteUrl, StringComparison.Ordinal) &&
                 request.Resource.TimeModifiedUtc.HasValue &&
                 existingRecord.RemoteModifiedUtc.HasValue &&
                 request.Resource.TimeModifiedUtc.Value <= existingRecord.RemoteModifiedUtc.Value &&
-                (!request.Resource.FileSizeBytes.HasValue || existingRecord.FileSizeBytes == request.Resource.FileSizeBytes.Value))
+                (!request.Resource.FileSizeBytes.HasValue || existingRecord.FileSizeBytes == request.Resource.FileSizeBytes.Value);
+
+            if (existingRecord is not null && remoteUnchanged)
             {
-                return new FileDownloadResult(true, true, existingRecord.LocalAbsolutePath, existingRecord.FileHash, 0, null);
+                bool samePath = string.Equals(
+                    Path.GetFullPath(existingRecord.LocalAbsolutePath),
+                    Path.GetFullPath(request.DestinationPath),
+                    StringComparison.OrdinalIgnoreCase);
+
+                if (samePath && File.Exists(existingRecord.LocalAbsolutePath))
+                {
+                    return new FileDownloadResult(true, true, existingRecord.LocalAbsolutePath, existingRecord.FileHash, 0, null);
+                }
+
+                // If user changed their storage folder, copy the verified local file immediately (zero re-download bandwidth).
+                if (!samePath && File.Exists(existingRecord.LocalAbsolutePath))
+                {
+                    string? newDir = Path.GetDirectoryName(request.DestinationPath);
+                    if (!string.IsNullOrEmpty(newDir))
+                    {
+                        Directory.CreateDirectory(newDir);
+                    }
+
+                    string oldHash = await ContentDiffEngine.ComputeFileSha256Async(existingRecord.LocalAbsolutePath, cancellationToken);
+                    if (string.Equals(oldHash, existingRecord.FileHash, StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Copy(existingRecord.LocalAbsolutePath, request.DestinationPath, overwrite: true);
+                        long copiedSize = new FileInfo(request.DestinationPath).Length;
+                        await SaveRecordAsync(request, oldHash, copiedSize, cancellationToken);
+                        return new FileDownloadResult(true, false, request.DestinationPath, oldHash, copiedSize, null);
+                    }
+                }
             }
 
             string? destDir = Path.GetDirectoryName(request.DestinationPath);
