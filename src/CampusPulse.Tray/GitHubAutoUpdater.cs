@@ -2,12 +2,13 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO.Compression;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace CampusPulse.Tray;
 
-public sealed record AvailableUpdate(Version Version, string TagName, string DownloadUrl, string AssetName);
+public sealed record AvailableUpdate(Version Version, string TagName, string DownloadUrl, string AssetName, string? ExpectedSha256 = null);
 
 /// <summary>
 /// Checks GitHub Releases for newer Campus Pulse versions, downloads the Windows x64 zip,
@@ -67,7 +68,14 @@ public sealed class GitHubAutoUpdater
                 return null;
             }
 
-            return new AvailableUpdate(remoteVersion, release.TagName, zipAsset.BrowserDownloadUrl, zipAsset.Name);
+            string? expectedSha256 = null;
+            if (!string.IsNullOrWhiteSpace(zipAsset.Digest) &&
+                zipAsset.Digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+            {
+                expectedSha256 = zipAsset.Digest["sha256:".Length..].Trim();
+            }
+
+            return new AvailableUpdate(remoteVersion, release.TagName, zipAsset.BrowserDownloadUrl, zipAsset.Name, expectedSha256);
         }
         catch
         {
@@ -103,6 +111,19 @@ public sealed class GitHubAutoUpdater
             await using (var localFile = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None, 65536, useAsync: true))
             {
                 await remoteStream.CopyToAsync(localFile, cancellationToken);
+            }
+
+            // Verify SHA-256 checksum against GitHub Release asset digest when available.
+            if (!string.IsNullOrWhiteSpace(update.ExpectedSha256))
+            {
+                await using var verifyStream = new FileStream(zipPath, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, useAsync: true);
+                byte[] actualBytes = await SHA256.HashDataAsync(verifyStream, cancellationToken);
+                string actualHex = Convert.ToHexStringLower(actualBytes);
+                if (!string.Equals(actualHex, update.ExpectedSha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    try { Directory.Delete(stagingRoot, recursive: true); } catch { /* ignore cleanup error */ }
+                    return false;
+                }
             }
 
             ZipFile.ExtractToDirectory(zipPath, extractDir, overwriteFiles: true);
@@ -189,5 +210,8 @@ public sealed class GitHubAutoUpdater
 
         [JsonPropertyName("browser_download_url")]
         public string BrowserDownloadUrl { get; set; } = string.Empty;
+
+        [JsonPropertyName("digest")]
+        public string? Digest { get; set; }
     }
 }

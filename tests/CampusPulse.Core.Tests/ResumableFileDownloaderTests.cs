@@ -125,6 +125,34 @@ public sealed class ResumableFileDownloaderTests : IDisposable
         Assert.Equal("SLIDES-CONTENT", await File.ReadAllTextAsync(newDest));
     }
 
+    [Fact]
+    public async Task DownloadAsync_WithMoveOnRelocate_RemovesOldCopyAfterVerification()
+    {
+        Directory.CreateDirectory(_tempDir);
+        string dbPath = Path.Combine(_tempDir, "folder_move.db");
+        string oldDest = Path.Combine(_tempDir, "MoveOld", "CS501", "Lecture2.pdf");
+        string newDest = Path.Combine(_tempDir, "MoveNew", "CS501", "Lecture2.pdf");
+
+        var repo = new SqliteSyncStateRepository(dbPath);
+        await repo.InitializeAsync();
+        await repo.UpsertInstitutionAsync("miit", "MIIT", "https://lms.miit.edu.mm", "WebServicesToken", DateTimeOffset.UtcNow);
+        await repo.UpsertCoursesAsync([new CourseDto("201", "miit", "CS501", "Arch", "2026_Sem1")]);
+
+        var downloader = new ResumableFileDownloader(repo);
+        var provider = new FakeMaterialProvider("MOVE-CONTENT");
+        var ctx = new ConnectorContext("miit", "https://lms.miit.edu.mm", "Test/1.0", TimeSpan.FromSeconds(5));
+        var t1 = new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero);
+        var res = new ResourceItemDto("moodle:201:11:0", "201", "Lectures", "Lec 2", "Lecture2.pdf", "https://lms.miit.edu.mm/file/11", 12, "application/pdf", t1);
+
+        await downloader.DownloadAsync(new FileDownloadRequest(ctx, provider, res, oldDest));
+        FileDownloadResult moved = await downloader.DownloadAsync(new FileDownloadRequest(ctx, provider, res, newDest, MoveOnRelocate: true));
+
+        Assert.True(moved.Succeeded);
+        Assert.Equal(1, provider.DownloadCalls);
+        Assert.True(File.Exists(newDest));
+        Assert.False(File.Exists(oldDest));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

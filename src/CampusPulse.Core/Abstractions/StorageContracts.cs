@@ -77,7 +77,8 @@ public sealed record FileDownloadRequest(
     IMaterialProvider MaterialProvider,
     ResourceItemDto Resource,
     string DestinationPath,
-    long MaxBytesPerSecond = 0);
+    long MaxBytesPerSecond = 0,
+    bool MoveOnRelocate = false);
 
 /// <summary>Outcome of a resumable, SHA-256 verified file download.</summary>
 public sealed record FileDownloadResult(

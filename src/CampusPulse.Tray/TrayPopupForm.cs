@@ -93,13 +93,22 @@ public sealed class TrayPopupForm : Form
             AutoSize = true
         };
 
+        var versionLabel = new Label
+        {
+            Text = $"v{GitHubAutoUpdater.GetCurrentVersion()}",
+            Font = new Font("Segoe UI", 8.0f),
+            ForeColor = TextMuted,
+            Location = new Point(128, 19),
+            AutoSize = true
+        };
+
         _statusPill = new Label
         {
             Text = "● Initializing",
             Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
             ForeColor = ActiveGreen,
-            Location = new Point(150, 17),
-            Size = new Size(216, 20),
+            Location = new Point(178, 17),
+            Size = new Size(188, 20),
             TextAlign = ContentAlignment.MiddleRight
         };
 
@@ -321,7 +330,7 @@ public sealed class TrayPopupForm : Form
         Button quitBtn = CreateSegmentButton("Quit", 314, 554, 84, 32);
         quitBtn.Click += (_, _) => ExitApplication();
 
-        Controls.AddRange([titleLabel, _statusPill, closeBtn, statusCard, settingsCard, folderCard, updatesCard, _startupCheck, githubBtn, _authButton, quitBtn]);
+        Controls.AddRange([titleLabel, versionLabel, _statusPill, closeBtn, statusCard, settingsCard, folderCard, updatesCard, _startupCheck, githubBtn, _authButton, quitBtn]);
 
         // === System Tray NotifyIcon ===
         var trayMenu = new ContextMenuStrip();
@@ -480,6 +489,28 @@ public sealed class TrayPopupForm : Form
 
         if (dialog.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(dialog.SelectedPath))
         {
+            if (string.Equals(Path.GetFullPath(dialog.SelectedPath), Path.GetFullPath(_syncService.Settings.StorageRootDirectory), StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            DialogResult moveChoice = DialogResult.No;
+            if (Directory.Exists(_syncService.Settings.StorageRootDirectory))
+            {
+                moveChoice = MessageBox.Show(
+                    this,
+                    "Move existing downloaded files to the new folder?\n\n• Yes = Move (remove old copies after SHA-256 verification)\n• No = Copy (keep files in old folder too)\n• Cancel = Keep current folder",
+                    "Campus Pulse — Change Download Folder",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question);
+
+                if (moveChoice == DialogResult.Cancel)
+                {
+                    return;
+                }
+            }
+
+            _syncService.SetMoveOnNextRelocate(moveChoice == DialogResult.Yes);
             _syncService.UpdateSettings(s => s.StorageRootDirectory = dialog.SelectedPath);
             _folderPathLabel.Text = dialog.SelectedPath;
             _ = Task.Run(() => _syncService.SyncNowAsync());
@@ -543,7 +574,7 @@ public sealed class TrayPopupForm : Form
         _updatesList.Items.Clear();
         if (snap.RecentEvents.Count == 0)
         {
-            _updatesList.Items.Add(new UpdateListItem("No updates yet", "New lectures & attendance will appear here.", string.Empty));
+            _updatesList.Items.Add(new UpdateListItem("No updates yet", "New lectures & attendance will appear here.", string.Empty, null));
         }
         else
         {
@@ -555,7 +586,7 @@ public sealed class TrayPopupForm : Form
         _updatesList.EndUpdate();
     }
 
-    private sealed record UpdateListItem(string PrimaryText, string MetaText, string FullDetail);
+    private sealed record UpdateListItem(string PrimaryText, string MetaText, string FullDetail, CampusPulse.Core.Models.UpdateEventDto? SourceEvent);
 
     private static UpdateListItem FormatUpdateItem(CampusPulse.Core.Models.UpdateEventDto ev)
     {
@@ -596,7 +627,7 @@ public sealed class TrayPopupForm : Form
             _ => ev.EventType.ToString()
         };
         string meta = $"{ev.OccurredUtc.ToLocalTime():MM/dd HH:mm}  •  {typeLabel}";
-        return new UpdateListItem(primary, meta, $"{ev.OccurredUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}\n{typeLabel}\n\n{raw}");
+        return new UpdateListItem(primary, meta, $"{ev.OccurredUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}\n{typeLabel}\n\n{raw}", ev);
     }
 
     private void DrawUpdateItem(object? sender, DrawItemEventArgs e)
@@ -627,7 +658,58 @@ public sealed class TrayPopupForm : Form
             return;
         }
 
-        MessageBox.Show(this, item.FullDetail, "Campus Pulse — Update Detail", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        string? localFile = item.SourceEvent is null ? null : _syncService.TryFindLocalFilePath(item.SourceEvent);
+
+        using var detailForm = new Form
+        {
+            Text = "Campus Pulse — Update Detail",
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            StartPosition = FormStartPosition.CenterScreen,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            ClientSize = new Size(380, 185),
+            BackColor = BgDark,
+            ForeColor = TextPrimary,
+            Font = new Font("Segoe UI", 9.0f)
+        };
+
+        var detailLabel = new Label
+        {
+            Text = item.FullDetail,
+            Location = new Point(16, 16),
+            Size = new Size(348, 108),
+            ForeColor = TextPrimary
+        };
+
+        Button openFileBtn = CreateSegmentButton("Open File", 16, 134, 110, 32);
+        openFileBtn.Enabled = localFile is not null && File.Exists(localFile);
+        StyleSegmentActive(openFileBtn, openFileBtn.Enabled);
+        openFileBtn.Click += (_, _) =>
+        {
+            if (localFile is not null && File.Exists(localFile))
+            {
+                Process.Start(new ProcessStartInfo { FileName = localFile, UseShellExecute = true });
+                detailForm.Close();
+            }
+        };
+
+        Button openFolderBtn = CreateSegmentButton("Open Folder", 134, 134, 116, 32);
+        openFolderBtn.Click += (_, _) =>
+        {
+            string? dir = localFile is not null ? Path.GetDirectoryName(localFile) : _syncService.Settings.StorageRootDirectory;
+            if (!string.IsNullOrWhiteSpace(dir))
+            {
+                Directory.CreateDirectory(dir);
+                Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
+            }
+            detailForm.Close();
+        };
+
+        Button closeBtn = CreateSegmentButton("Close", 258, 134, 106, 32);
+        closeBtn.Click += (_, _) => detailForm.Close();
+
+        detailForm.Controls.AddRange([detailLabel, openFileBtn, openFolderBtn, closeBtn]);
+        detailForm.ShowDialog(this);
     }
 
     private static bool IsAutoStartEnabled()

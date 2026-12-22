@@ -45,6 +45,7 @@ public sealed class TraySyncService : IDisposable
 
     private bool _isSyncing;
     private bool _isLoggedIn;
+    private bool _moveOnNextRelocate;
     private string _studentName = "Not signed in";
     private string _statusText = "Ready";
     private DateTimeOffset? _lastSyncLocal;
@@ -156,6 +157,34 @@ public sealed class TraySyncService : IDisposable
         _ = RaiseStatusAsync();
     }
 
+    public void SetMoveOnNextRelocate(bool move) => _moveOnNextRelocate = move;
+
+    public string? TryFindLocalFilePath(UpdateEventDto ev)
+    {
+        try
+        {
+            string summary = ev.Summary;
+            int idx = summary.IndexOf("Downloaded ", StringComparison.OrdinalIgnoreCase);
+            if (idx < 0)
+            {
+                return null;
+            }
+
+            string targetName = summary[(idx + "Downloaded ".Length)..].Trim();
+            if (string.IsNullOrWhiteSpace(targetName) || !Directory.Exists(Settings.StorageRootDirectory))
+            {
+                return null;
+            }
+
+            return Directory.EnumerateFiles(Settings.StorageRootDirectory, targetName, SearchOption.AllDirectories)
+                .FirstOrDefault();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public async Task SyncNowAsync()
     {
         if (!await _syncLock.WaitAsync(0))
@@ -249,7 +278,7 @@ public sealed class TraySyncService : IDisposable
                     resource.FileName);
 
                 FileDownloadResult dl = await _downloader.DownloadAsync(
-                    new FileDownloadRequest(ctx, _connector, resource, dest, Settings.MaxDownloadBytesPerSecond),
+                    new FileDownloadRequest(ctx, _connector, resource, dest, Settings.MaxDownloadBytesPerSecond, _moveOnNextRelocate),
                     _cts.Token);
 
                 if (dl.Succeeded && !dl.SkippedDuplicate)
@@ -295,6 +324,7 @@ public sealed class TraySyncService : IDisposable
             }
 
             _consecutiveFailures = 0;
+            _moveOnNextRelocate = false;
             _lastSyncLocal = DateTimeOffset.Now;
             _statusText = Settings.IsPaused
                 ? "Paused"

@@ -53,9 +53,19 @@ public sealed class ResumableFileDownloader(ISyncStateRepository repository) : I
                     if (string.Equals(oldHash, existingRecord.FileHash, StringComparison.OrdinalIgnoreCase))
                     {
                         File.Copy(existingRecord.LocalAbsolutePath, request.DestinationPath, overwrite: true);
-                        long copiedSize = new FileInfo(request.DestinationPath).Length;
-                        await SaveRecordAsync(request, oldHash, copiedSize, cancellationToken);
-                        return new FileDownloadResult(true, false, request.DestinationPath, oldHash, copiedSize, null);
+                        string copiedHash = await ContentDiffEngine.ComputeFileSha256Async(request.DestinationPath, cancellationToken);
+                        if (string.Equals(copiedHash, oldHash, StringComparison.OrdinalIgnoreCase))
+                        {
+                            long copiedSize = new FileInfo(request.DestinationPath).Length;
+                            await SaveRecordAsync(request, copiedHash, copiedSize, cancellationToken);
+
+                            if (request.MoveOnRelocate)
+                            {
+                                try { File.Delete(existingRecord.LocalAbsolutePath); } catch { /* ignore lock on old copy */ }
+                            }
+
+                            return new FileDownloadResult(true, false, request.DestinationPath, copiedHash, copiedSize, null);
+                        }
                     }
                 }
             }
