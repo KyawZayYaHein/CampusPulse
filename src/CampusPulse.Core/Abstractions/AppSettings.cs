@@ -35,7 +35,7 @@ public sealed class UserAppSettings
 
     public static string GetDefaultStorageRoot() =>
         Directory.Exists(@"D:\")
-            ? @"D:\CampusPulse\Storage"
+            ? @"D:\CampusPulse"
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CampusPulse");
 
     public static string GetDefaultDatabasePath() =>

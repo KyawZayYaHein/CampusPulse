@@ -7,24 +7,25 @@ public sealed class DeterministicPathBuilderTests
     private readonly DeterministicPathBuilder _builder = new();
 
     [Fact]
-    public void BuildMaterialPath_SanitizesInvalidCharsAndOrganizesHierarchy()
+    public void BuildMaterialPath_SanitizesInvalidCharsAndBuildsShortHierarchy()
     {
         string path = _builder.BuildMaterialPath(
-            @"D:\CampusPulse\Storage",
+            @"D:\CampusPulse",
             "MIIT",
-            "2026_Sem1",
-            "CS401",
-            "Operating Systems: Theory & Lab?",
+            "2026-27 I Semester",
+            "CSE - 5017 [2026-27 I Semester]",
+            "CSE 5017 - Software Architecture [2026-27 I Semester]",
             "Week 01 / Slides*",
             "Lecture<01>: Intro|Final.pdf");
 
-        Assert.StartsWith(@"D:\CampusPulse\Storage\MIIT\2026_Sem1\CS401_Operating_Systems_Theory_&_Lab\Week_01_Slides\", path);
+        Assert.StartsWith(@"D:\CampusPulse\2026-27_Sem1\CSE_5017_Software_Architecture\Week_01_Slides\", path);
         Assert.EndsWith(".pdf", path);
         Assert.DoesNotContain('<', path);
         Assert.DoesNotContain('>', path);
         Assert.DoesNotContain('*', path);
         Assert.DoesNotContain('?', path);
         Assert.DoesNotContain('|', path);
+        Assert.DoesNotContain("2026-27_I_Semester", path);
     }
 
     [Fact]

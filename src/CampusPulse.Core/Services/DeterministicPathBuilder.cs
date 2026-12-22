@@ -1,12 +1,13 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace CampusPulse.Core.Services;
 
 /// <summary>
-/// Builds deterministic, cross-platform safe directory paths for downloaded course materials
+/// Builds short, clean, cross-platform safe directory paths for downloaded course materials
 /// while enforcing Windows legacy MAX_PATH margins (&lt; 240 chars) and reserved filename rules.
 /// </summary>
-public sealed class DeterministicPathBuilder
+public sealed partial class DeterministicPathBuilder
 {
     private const int MaxTotalPathLength = 240;
 
@@ -23,8 +24,8 @@ public sealed class DeterministicPathBuilder
     };
 
     /// <summary>
-    /// Computes the full destination file path:
-    /// {RootDir}/{University}/{Semester}/{CourseCode_CourseName}/{SectionName}/{SanitizedFileName}.
+    /// Computes a short, clean destination file path:
+    /// {RootDir}/{ShortSemester}/{CleanCourseName}/{SectionName}/{SanitizedFileName}.
     /// </summary>
     public string BuildMaterialPath(
         string rootDirectory,
@@ -37,18 +38,12 @@ public sealed class DeterministicPathBuilder
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootDirectory);
 
-        string univSegment = SanitizeSegment(universityCode, "University", 24);
-        string semSegment = SanitizeSegment(semester, "Current_Semester", 32);
+        string semSegment = SanitizeSegment(SimplifySemester(semester), "Current_Sem", 20);
+        string cleanCourse = CleanCourseDisplayName(courseCode, courseName);
+        string courseSegment = SanitizeSegment(cleanCourse, "Course", 48);
+        string sectionSegment = SanitizeSegment(sectionName, "Materials", 36);
 
-        string combinedCourse = string.IsNullOrWhiteSpace(courseCode)
-            ? courseName
-            : courseName.StartsWith(courseCode, StringComparison.OrdinalIgnoreCase)
-                ? courseName
-                : $"{courseCode}_{courseName}";
-        string courseSegment = SanitizeSegment(combinedCourse, "General_Course", 55);
-        string sectionSegment = SanitizeSegment(sectionName, "Materials", 40);
-
-        string baseFolder = Path.Combine(rootDirectory, univSegment, semSegment, courseSegment, sectionSegment);
+        string baseFolder = Path.Combine(rootDirectory, semSegment, courseSegment, sectionSegment);
 
         string extension = SanitizeExtension(Path.GetExtension(originalFileName));
         string rawStem = Path.GetFileNameWithoutExtension(originalFileName);
@@ -60,6 +55,42 @@ public sealed class DeterministicPathBuilder
 
         return Path.Combine(baseFolder, fullFileName);
     }
+
+    private static string SimplifySemester(string? semester)
+    {
+        if (string.IsNullOrWhiteSpace(semester))
+        {
+            return "Current_Sem";
+        }
+
+        string s = semester.Trim();
+        s = s.Replace("II Semester", "Sem2", StringComparison.OrdinalIgnoreCase)
+             .Replace("I Semester", "Sem1", StringComparison.OrdinalIgnoreCase)
+             .Replace("Semester", "Sem", StringComparison.OrdinalIgnoreCase);
+        return s;
+    }
+
+    private static string CleanCourseDisplayName(string? courseCode, string? courseName)
+    {
+        // Prefer full course name (it already contains the code on MIIT Moodle, e.g. "CSE 5017 - Software Architecture").
+        string primary = !string.IsNullOrWhiteSpace(courseName) ? courseName : (courseCode ?? "Course");
+        primary = BracketTagRegex().Replace(primary, " ");
+        primary = MultiDashRegex().Replace(primary, " ");
+        primary = primary.Trim(' ', '-', '_');
+
+        if (string.IsNullOrWhiteSpace(primary))
+        {
+            return string.IsNullOrWhiteSpace(courseCode) ? "Course" : courseCode;
+        }
+
+        return primary;
+    }
+
+    [GeneratedRegex(@"\s*[\[\(][^\]\)]*sem(ester)?[^\]\)]*[\]\)]\s*", RegexOptions.IgnoreCase)]
+    private static partial Regex BracketTagRegex();
+
+    [GeneratedRegex(@"\s*-\s*")]
+    private static partial Regex MultiDashRegex();
 
     /// <summary>Sanitizes a single path segment (folder or filename stem).</summary>
     public static string SanitizeSegment(string? input, string fallback, int maxLength = 80)

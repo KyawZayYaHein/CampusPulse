@@ -5,9 +5,9 @@
     <Company>Kyaw Zay Ya Hein</Company>
     <Copyright>Copyright (c) 2026 Kyaw Zay Ya Hein</Copyright>
     <Description>Local-first Moodle sync and monitoring tray app for students.</Description>
-    <Version>0.2.0</Version>
-    <AssemblyVersion>0.2.0.0</AssemblyVersion>
-    <FileVersion>0.2.0.0</FileVersion>
+    <Version>0.2.1</Version>
+    <AssemblyVersion>0.2.1.0</AssemblyVersion>
+    <FileVersion>0.2.1.0</FileVersion>
     <RepositoryUrl>https://github.com/KyawZayYaHein/CampusPulse</RepositoryUrl>
   </PropertyGroup>
 </Project>
